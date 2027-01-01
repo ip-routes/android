@@ -1,3 +1,13 @@
+# ip_routes for Android · 15.1
+
+Unofficial WireGuard obfs project. This branch is an independent Android client for the ip_routes v15 relay. [Build and connection guide](IP_ROUTES.md) · [Telegram support](https://t.me/ip_routes)
+
+Choose **Settings → Connection mode** to select Automatic, Method 1 or Method 2. Reconnect after changing the setting. Use the original server profile port. The GitHub Actions workflow builds a debug APK with four CPU architectures.
+
+## Upstream documentation
+
+The links below describe the original WireGuard app. Use the build above for ip_routes.
+
 # Android GUI for [WireGuard](https://www.wireguard.com/)
 
 **[Download from the Play Store](https://play.google.com/store/apps/details?id=com.wireguard.android)**
