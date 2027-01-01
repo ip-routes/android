@@ -5,8 +5,21 @@
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="settings">
     <com.wireguard.android.preference.VersionPreference
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ip_routes"
         android:key="version" />
+    <ListPreference
+        android:key="connection_mode"
+        android:title="@string/ip_mode"
+        android:entries="@array/ip_modes"
+        android:entryValues="@array/ip_values"
+        android:defaultValue="auto"
+        android:summary="@string/ip_selected" />
+    <Preference
+        android:key="support"
+        android:title="@string/ip_support"
+        android:summary="@string/ip_channel">
+        <intent android:action="android.intent.action.VIEW" android:data="https://t.me/ip_routes" />
+    </Preference>
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="restore_on_boot"
@@ -36,7 +49,6 @@
         android:summaryOn="@string/multiple_tunnels_summary_on"
         android:title="@string/multiple_tunnels_title" />
     <com.wireguard.android.preference.ToolsInstallerPreference android:key="tools_installer" />
-    <com.wireguard.android.preference.KernelModuleEnablerPreference android:key="kernel_module_enabler" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="allow_remote_control_intents"
@@ -44,5 +56,4 @@
         android:summaryOff="@string/allow_remote_control_intents_summary_off"
         android:summaryOn="@string/allow_remote_control_intents_summary_on"
         android:title="@string/allow_remote_control_intents_title" />
-    <com.wireguard.android.preference.DonatePreference android:singleLineTitle="false" />
 </androidx.preference.PreferenceScreen>
