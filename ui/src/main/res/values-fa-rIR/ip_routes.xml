@@ -1,0 +1,10 @@
+<resources>
+    <string name="ip_support">پشتیبانی تلگرام</string>
+    <string name="ip_mode">حالت اتصال</string>
+    <string name="ip_selected">%s · برای اعمال تغییر، دوباره وصل شوید</string>
+    <string-array name="ip_modes">
+        <item>خودکار (اگر تا ۳۰ ثانیه اتصال برقرار نشد، روش ۲ را امتحان کن)</item>
+        <item>روش ۱</item>
+        <item>روش ۲</item>
+    </string-array>
+</resources>
