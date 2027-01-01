@@ -18,6 +18,7 @@ import (
 	"runtime"
 	"runtime/debug"
 	"strings"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/unix"
@@ -73,7 +74,11 @@ func init() {
 }
 
 //export wgTurnOn
-func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
+func wgTurnOn(interfaceName string, tunFd int32, settings string, method int32) int32 {
+	if method < 0 || method > 2 {
+		unix.Close(int(tunFd))
+		return -1
+	}
 	tag := cstring("WireGuard/GoBackend/" + interfaceName)
 	logger := &device.Logger{
 		Verbosef: AndroidLogger{level: C.ANDROID_LOG_DEBUG, tag: tag}.Printf,
@@ -88,11 +93,12 @@ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
 	}
 
 	logger.Verbosef("Attaching to interface %v", name)
-	device := device.NewDevice(tun, conn.NewStdNetBind(), logger)
+	binding := conn.NewIPRoutesBind(int(method))
+	device := device.NewDevice(tun, binding, logger)
 
 	err = device.IpcSet(settings)
 	if err != nil {
-		unix.Close(int(tunFd))
+		device.Close()
 		logger.Errorf("IpcSet: %v", err)
 		return -1
 	}
@@ -105,8 +111,8 @@ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
 		logger.Errorf("UAPIOpen: %v", err)
 	} else {
 		uapi, err = ipc.UAPIListen(name, uapiFile)
+		uapiFile.Close()
 		if err != nil {
-			uapiFile.Close()
 			logger.Errorf("UAPIListen: %v", err)
 		} else {
 			go func() {
@@ -124,11 +130,16 @@ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
 	err = device.Up()
 	if err != nil {
 		logger.Errorf("Unable to bring up device: %v", err)
-		uapiFile.Close()
+		if uapi != nil {
+			uapi.Close()
+		}
 		device.Close()
 		return -1
 	}
-	logger.Verbosef("Device started")
+	if method == 0 {
+		go device.MonitorIPRoutes(binding, 30*time.Second)
+	}
+	logger.Verbosef("ip_routes v15 started with mode %d (0 = automatic)", method)
 
 	var i int32
 	for i = 0; i < math.MaxInt32; i++ {
@@ -138,7 +149,9 @@ func wgTurnOn(interfaceName string, tunFd int32, settings string) int32 {
 	}
 	if i == math.MaxInt32 {
 		logger.Errorf("Unable to find empty handle")
-		uapiFile.Close()
+		if uapi != nil {
+			uapi.Close()
+		}
 		device.Close()
 		return -1
 	}
