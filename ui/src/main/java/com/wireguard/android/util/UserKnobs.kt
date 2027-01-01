@@ -14,6 +14,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 object UserKnobs {
+    private val CONNECTION_MODE = stringPreferencesKey("connection_mode")
+    val connectionMode: Flow<Int>
+        get() = Application.getPreferencesDataStore().data.map {
+            when (it[CONNECTION_MODE]) {
+                "1" -> 1
+                "2" -> 2
+                else -> 0
+            }
+        }
+
     private val ENABLE_KERNEL_MODULE = booleanPreferencesKey("enable_kernel_module")
     val enableKernelModule: Flow<Boolean>
         get() = Application.getPreferencesDataStore().data.map {
