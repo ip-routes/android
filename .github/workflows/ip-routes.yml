@@ -1,0 +1,45 @@
+name: ip_routes build
+on:
+  workflow_dispatch:
+  push:
+    branches: [ip-routes-m1]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test mode selection and response decoding
+        working-directory: tunnel/tools/libwg-go/iproutes-core
+        run: go test -race -count=1 ./conn ./iproutes
+      - run: |
+          git submodule update --init --recursive
+          bash gradlew --no-daemon :ui:assembleDebug
+      - name: Check the four native architectures
+        run: |
+          python3 - <<'PYTHON'
+          import zipfile, glob
+          apk, = glob.glob("ui/build/outputs/apk/debug/*.apk")
+          with zipfile.ZipFile(apk) as z:
+              for abi in ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"]:
+                  lib = z.read(f"lib/{abi}/libwg-go.so")
+                  assert b"ip_routes v15 started with mode" in lib, abi
+                  assert b"ip_routes: no initial handshake" in lib, abi
+              dex = b"".join(z.read(n) for n in z.namelist() if n.endswith(".dex"))
+              assert b"connection_mode" in dex
+              assert b"iran_plan_bot" not in dex
+              assert b"ip_route by iprouter" in z.read("resources.arsc") or "ip_route by iprouter".encode("utf-16le") in z.read("resources.arsc")
+          PYTHON
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ip_routes-android
+          path: ui/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
