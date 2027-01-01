@@ -9,7 +9,6 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission
         android:name="android.permission.SYSTEM_ALERT_WINDOW"
         android:minSdkVersion="34" />
@@ -34,18 +33,18 @@
     <permission
         android:name="${applicationId}.permission.CONTROL_TUNNELS"
         android:description="@string/permission_description"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ip_routes"
         android:label="@string/permission_label"
         android:protectionLevel="dangerous" />
 
     <application
         android:name=".Application"
         android:allowBackup="false"
-        android:banner="@mipmap/banner"
+        android:banner="@mipmap/ip_banner"
         android:enableOnBackInvokedCallback="true"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@mipmap/ip_routes"
+        android:label="@string/ip_routes_name"
+        android:roundIcon="@mipmap/ip_routes"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
