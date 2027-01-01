@@ -25,13 +25,13 @@ import kotlinx.coroutines.withContext
 class VersionPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
     private var versionSummary: String? = null
 
-    override fun getSummary() = versionSummary
+    override fun getSummary() = "v${BuildConfig.VERSION_NAME} · ${versionSummary.orEmpty()}"
 
-    override fun getTitle() = context.getString(R.string.version_title, BuildConfig.VERSION_NAME)
+    override fun getTitle() = context.getString(R.string.ip_routes_credit)
 
     override fun onClick() {
         val intent = Intent(Intent.ACTION_VIEW)
-        intent.data = Uri.parse("https://www.wireguard.com/")
+        intent.data = Uri.parse("https://github.com/ip-routes/android")
         try {
             context.startActivity(intent)
         } catch (e: Throwable) {
