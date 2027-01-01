@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [ip-routes-m1]
+    tags: ["v*"]
 permissions:
   contents: read
 jobs:
@@ -43,3 +44,43 @@ jobs:
           name: ip_routes-android
           path: ui/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  release:
+    name: Publish tested files to GitHub Releases
+    needs: build
+    if: github.event_name == 'push' && (github.ref_type == 'tag' || contains(github.event.head_commit.message, '[release]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download this run's build without checking out source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run download "$GITHUB_RUN_ID" --name ip_routes-android --dir input
+      - name: Prepare release files and checksums
+        run: |
+          set -euo pipefail
+          mkdir release
+          cp input/*.apk release/ip_routes-android-debug.apk
+          (cd release && sha256sum * > SHA256SUMS)
+      - name: Create a test prerelease without replacing any existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+            [[ "$tag" =~ ^v[0-9]+([.][0-9]+){1,3}(-[0-9A-Za-z.-]+)?$ ]] || exit 1
+            target=(--verify-tag)
+          else
+            tag="v15.1-test.$GITHUB_RUN_NUMBER"
+            target=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$tag" "${target[@]}" --prerelease \
+            --title "ip_routes android $tag" \
+            --notes "Unofficial WireGuard obfs project. Universal debug APK with a temporary CI signing key. Back up profiles privately before changing builds. Test with a separate peer. See the included checksums." \
+            release/*
